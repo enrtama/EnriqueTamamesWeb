@@ -91,7 +91,7 @@ jobs:
       - name: Deploy to Coolify
         if: github.event_name != 'pull_request'
         env:
-          WEBHOOK: ${{ secrets.COOLIFY_WEB_WEBHOOK }}
+          WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK }}
           TOKEN: ${{ secrets.COOLIFY_TOKEN }}
         run: |
           curl --fail-with-body -sS -X POST "$WEBHOOK" \

@@ -24,4 +24,4 @@ Frontmatter is validated by the schemas in `src/content.config.ts`; the build fa
 
 Every push to `master` runs `.github/workflows/docker.yml`: it builds the Docker image (nginx serving the static build),
 runs the Playwright tests against it, pushes `ghcr.io/enrtama/enriquetamames-web:latest` and `:<sha>`, then calls the
-Coolify deploy webhook. Required repo secrets: `COOLIFY_WEB_WEBHOOK`, `COOLIFY_TOKEN`.
+Coolify deploy webhook. Required repo secrets: `COOLIFY_WEBHOOK`, `COOLIFY_TOKEN`.
