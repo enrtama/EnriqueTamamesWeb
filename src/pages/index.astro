@@ -1,0 +1,108 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import profile from '../assets/profile.png';
+
+const experience = (await getCollection('experience')).sort(
+  (a, b) => b.data.start - a.data.start || (b.data.end ?? 9999) - (a.data.end ?? 9999),
+);
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+
+const timeline = await Promise.all(
+  experience.map(async (entry) => ({ ...entry.data, id: entry.id, Content: (await render(entry)).Content })),
+);
+const work = await Promise.all(
+  projects.map(async (entry) => ({ ...entry.data, id: entry.id, Content: (await render(entry)).Content })),
+);
+
+const kindLabel = { work: 'Work', education: 'Education', life: 'Life' } as const;
+const skills = [
+  { group: 'Frontend', items: ['React', 'Redux', 'Redux-Saga', 'Reflux', 'Backbone.js', 'HTML', 'CSS', 'Responsive design'] },
+  { group: 'Tooling and testing', items: ['Webpack', 'Jest', 'Git', 'Jenkins', 'CI/CD'] },
+  { group: 'Beyond the browser', items: ['PHP', 'CakePHP', 'AWS', 'Android and iOS integration', 'Scrum master'] },
+];
+---
+<Base
+  title="Enrique Tamames, frontend developer in Amsterdam"
+  description="Enrique Tamames builds web apps with React. Work history, projects and contact."
+>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="hero wrap">
+    <Image src={profile} alt="Portrait of Enrique Tamames" width={96} height={96} densities={[1, 2]} class="portrait" loading="eager" />
+    <h1>Enrique<br />Tamames</h1>
+    <p class="lede">Frontend developer in Amsterdam. I build web apps with React, and I've led small teams shipping them.</p>
+    <nav aria-label="Contact" class="links">
+      <a href="mailto:enrique.tamames@gmail.com">Email</a>
+      <a href="https://www.linkedin.com/in/enrique-tamames-88538939/" rel="me noopener">LinkedIn</a>
+      <a href="https://www.youtube.com/user/tamsDKT" rel="me noopener">YouTube</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="wrap" aria-labelledby="about">
+      <h2 id="about">About</h2>
+      <div class="prose">
+        <p>
+          I'm a frontend developer focused on React and Redux, with experience in Reflux and Redux-Saga. Along the way I've
+          picked up the wider stack: PHP back ends, CI/CD, AWS, and integrating web apps with Android and iOS. I've also been
+          scrum master for a small team.
+        </p>
+      </div>
+    </section>
+
+    <section class="wrap" aria-labelledby="experience">
+      <h2 id="experience">Experience</h2>
+      <ol class="timeline">
+        {timeline.map(({ id, title, org, place, kind, start, end, tags, Content }) => (
+          <li class:list={['entry', `entry--${kind}`]} data-entry={id}>
+            <p class="years">
+              <span class="sr-only">{kindLabel[kind]}, </span>
+              {start}{end && end !== start ? <>–<br />{end}</> : end === undefined && kind !== 'life' ? '–now' : ''}
+            </p>
+            <div class="entry-body">
+              <h3>{title}</h3>
+              <p class="meta">{org ? `${org}, ${place}` : place}</p>
+              <div class="prose"><Content /></div>
+              {tags.length > 0 && (
+                <ul class="tags" aria-label="Skills used">
+                  {tags.map((t) => <li>{t}</li>)}
+                </ul>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="wrap" aria-labelledby="projects">
+      <h2 id="projects">Selected projects</h2>
+      <ul class="projects">
+        {work.map(({ id, title, role, url, cover, coverAlt, Content }) => (
+          <li class="project" data-project={id}>
+            <Image src={cover} alt={coverAlt} widths={[360, 720]} sizes="(min-width: 760px) 360px, 100vw" class="cover" />
+            <h3><a href={url} rel="noopener">{title}</a></h3>
+            <p class="meta">{role}</p>
+            <div class="prose"><Content /></div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="wrap" aria-labelledby="skills">
+      <h2 id="skills">Skills</h2>
+      <dl class="skills">
+        {skills.map(({ group, items }) => (
+          <div>
+            <dt>{group}</dt>
+            <dd>{items.join(', ')}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>Get in touch at <a href="mailto:enrique.tamames@gmail.com">enrique.tamames@gmail.com</a>.</p>
+  </footer>
+</Base>
